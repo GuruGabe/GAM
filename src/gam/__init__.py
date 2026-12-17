@@ -5527,8 +5527,14 @@ def shortenURL(long_url):
   try:
     if isinstance(content, bytes):
       content = content.decode()
-    return json.loads(content).get('short_url', long_url)
-  except:
+    short_url = json.loads(content).get('short_url', long_url)
+# The short URL is opened in a browser where the administrator signs in: accept it only
+# if it is an https URL on the shortener's own host, otherwise use the long URL.
+    parsed = urlparse(short_url)
+    if parsed.scheme != 'https' or parsed.hostname != urlparse(URL_SHORTENER_ENDPOINT).hostname:
+      return long_url
+    return short_url
+  except Exception:
     return long_url
 
 def runSqliteQuery(db_file, query, params=()):
