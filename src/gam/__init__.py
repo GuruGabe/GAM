@@ -27596,6 +27596,9 @@ BROWSER_ORDERBY_CHOICE_MAP = {
   'policycount': 'policyCount',
   }
 
+# A query that names its own OU is not restricted again
+CHROME_BROWSER_OU_QUERY_PATTERN = re.compile(r'org_?unit_?(path|id)\s*[:=]', re.IGNORECASE)
+
 # gam show browsers
 #	([ou|org|orgunit|browserou <OrgUnitPath>] [(query <QueryBrowser)|(queries <QueryBrowserList>))|(select <BrowserEntity>))
 #	[querytime<String> <Time>]
@@ -27664,7 +27667,7 @@ def doPrintShowChromeBrowsers():
       fieldsList.append('orgUnitId')
     for i, query in enumerate(queries):
       if query is not None:
-        if not 'org' in query:
+        if not CHROME_BROWSER_OU_QUERY_PATTERN.search(query):
           queries[i] = query+f' AND org_unit_path:"{orgUnitPath}"'
       else:
         queries[i] = f'org_unit_path:"{orgUnitPath}"'
@@ -28314,7 +28317,7 @@ def doPrintShowChromeBrowserTokens():
     fieldsList.append('orgUnitId')
     for i, query in enumerate(queries):
       if query is not None:
-        if not 'org' in query:
+        if not CHROME_BROWSER_OU_QUERY_PATTERN.search(query):
           queries[i] = query+f' AND org_unit_path:"{orgUnitPath}"'
       else:
         queries[i] = f'org_unit_path:"{orgUnitPath}"'
